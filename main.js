@@ -55,6 +55,12 @@ function setupUpdates() {
   } catch (e) { updater = null; upd.state = 'error'; }
 }
 ipcMain.handle('bix:update-state', () => upd);
+ipcMain.handle('bix:check-update', async () => {
+  if (!updater) return { state: 'error', error: 'solo funciona en la versión instalada' };
+  if (upd.state === 'downloading' || upd.state === 'ready') return upd;
+  try { await updater.checkForUpdates(); } catch (e) { sendUpd({ state: 'error', error: String((e && e.message) || e).slice(0, 200) }); }
+  return upd;
+});
 ipcMain.handle('bix:version', () => app.getVersion());
 ipcMain.on('bix:install-update', () => {
   if (!updater || upd.state !== 'ready') return;

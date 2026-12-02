@@ -128,7 +128,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <input id="q" placeholder="Buscar por nombre o DNI" aria-label="Buscar">
     <div class="list" id="list"></div>
     <div id="upd" class="hide" style="border:1px solid var(--ink);border-radius:12px;padding:12px;font-size:14px"><b id="updTxt"></b><button class="btn pri" id="updBtn" style="width:100%;margin-top:8px">Reiniciar y actualizar</button></div>
-    <div class="row" style="justify-content:flex-end;margin-top:auto"><button class="x" id="bSalir">Cerrar sesión</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:auto"><button class="x" id="bBuscar">Buscar actualizaciones</button><button class="x" id="bSalir">Cerrar sesión</button></div>
   </aside>
   <main id="det"><p class="empty">Cargando…</p></main>
 </div>
@@ -230,7 +230,10 @@ if(window.bix){
   const showUpd=u=>{
     if(u.state==='ready'){$('upd').classList.remove('hide');$('updTxt').textContent='Bix '+u.version+' está lista';$('updBtn').classList.remove('hide');}
     else if(u.state==='downloading'){$('upd').classList.remove('hide');$('updTxt').textContent='Descargando actualización '+(u.percent||0)+'%';$('updBtn').classList.add('hide');}
+    else if(manual){$('upd').classList.remove('hide');$('updBtn').classList.add('hide');$('updTxt').textContent=u.state==='checking'?'Buscando…':u.state==='latest'?'Ya tienes la última versión':u.state==='error'?'No se pudo actualizar: '+(u.error||''):'';if(u.state!=='checking')manual=false;}
   };
+  let manual=false;
+  $('bBuscar').onclick=()=>{manual=true;bix.checkUpdate().then(showUpd);};
   bix.updateState().then(showUpd);bix.onUpdate(showUpd);
   $('updBtn').onclick=()=>bix.installUpdate();
 }
