@@ -1,7 +1,7 @@
 {
   "name": "bix",
   "productName": "Bix",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Bix",
   "main": "main.js",
   "author": { "name": "RAIKI", "email": "hola@arquizo.com" },

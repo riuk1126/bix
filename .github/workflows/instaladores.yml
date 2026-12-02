@@ -1,5 +1,5 @@
 # Construye el instalador de Bix para Windows y lo publica en "Releases".
-# Se ejecuta al crear una versión nueva (etiqueta v1.0.0, v1.0.1…)
+# Se ejecuta solo al subir un cambio de versión en package.json
 # o a mano desde "Actions" → "Construir instaladores" → "Run workflow".
 # Los Bix ya instalados ven la versión nueva y se actualizan solos.
 name: Construir instaladores
@@ -7,6 +7,8 @@ name: Construir instaladores
 on:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['package.json']
   workflow_dispatch:
 
 permissions:

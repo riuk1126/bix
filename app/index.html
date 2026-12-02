@@ -9,7 +9,7 @@
 <style>
 /* VOICE: sobrio, de oficina
    IDEA: Bix, cuentas claras con su línea de tiempo
-   PICTURE: la tarjeta del acuerdo con cifras grandes y la línea que corre desde la fecha de inicio
+   PICTURE: la tarjeta del acuerdo con cifras grandes y la línea desde la fecha de inicio
    COLOUR and TYPE: piedra, negro, ladrillo; Schibsted Grotesk
    LAYOUT: lista de personas a la izquierda, acuerdo a la derecha; se apila en móvil */
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0a0f1a);--panel:light-dark(#fff,#111827);--ink:light-dark(#0b1324,#e8edf6);--mut:light-dark(#64708a,#93a0b8);--line:light-dark(#e3e8f0,#1f2a3d);--brick:#e0533d;--ok:light-dark(#0f9d6b,#34d399);--acc:#2457f5;--side:#0b1324}
@@ -98,6 +98,7 @@ h1{font-weight:700;letter-spacing:-.02em}
 .fill{background:var(--acc)}
 #login{background:radial-gradient(1200px 600px at 80% -10%,#1b3a8f 0,transparent 60%),var(--side)}
 #login .mark{background:var(--acc);color:#fff}
+.fechas{display:flex;gap:28px;margin:14px 0 0;flex-wrap:wrap}.fechas dt{font-size:12px;color:var(--mut);text-transform:none}.fechas dd{margin:2px 0 0;font-size:17px;font-weight:700}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:26px;width:min(560px,94vw)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
@@ -142,8 +143,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div><label for="aTel">Teléfono</label><input id="aTel" inputmode="tel"></div>
     <div><label for="aApo">Aporte acordado (S/)</label><input id="aApo" type="number" min="0" step="0.01" required></div>
     <div><label for="aRet">Devolución acordada (S/)</label><input id="aRet" type="number" min="0" step="0.01" required></div>
-    <div><label for="aIni">Empieza a correr desde</label><input id="aIni" type="date" required></div>
-    <div><label for="aFin">Fecha de devolución</label><input id="aFin" type="date"></div>
+    <div><label for="aIni">Inicio de vigencia</label><input id="aIni" type="date" required></div>
+    <div><label for="aFin">Inicio de pago</label><input id="aFin" type="date"></div>
   </div>
   <label for="aDoc">Estado del documento</label><select id="aDoc"><option value="en_revision">Documento en revisión</option><option value="pendiente_firma">Pendiente de firma</option><option value="firmado">Firmado</option></select>
   <label for="aNot">Notas del acuerdo</label><textarea id="aNot" rows="3"></textarea>
@@ -215,8 +216,8 @@ function totales(a){
 }
 function estado(a,t){
   if(t.dev>=+a.monto_retorno&&+a.monto_retorno>0)return['Completado','done'];
-  if(today()<a.fecha_inicio)return['Por iniciar · corre desde '+fdate(a.fecha_inicio),'wait'];
-  return['En curso',''];
+  if(today()<a.fecha_inicio)return['Próximo a entrar en vigencia','wait'];
+  return['Vigente',''];
 }
 
 function lista(){
@@ -243,19 +244,19 @@ function detalle(){
   if(!a){$('det').innerHTML='<p class="empty">Crea tu primer acuerdo con “+ Nuevo acuerdo”.</p>';return;}
   const t=totales(a),[est,cls]=estado(a,t);
   const DOC={en_revision:['Documento en revisión','rev'],pendiente_firma:['Pendiente de firma','rev'],firmado:['Documento firmado','done']};const [dtx,dcl]=DOC[a.estado_doc]||DOC.en_revision;
-  let tPct=0,tTxt='Aún no empieza a correr.';
+  let tPct=0,tTxt='Aún no entra en vigencia.';
   if(a.fecha_fin){
     const i=new Date(a.fecha_inicio),f=new Date(a.fecha_fin),h=new Date();
     tPct=Math.min(Math.max((h-i)/(f-i)*100,0),100);
-    if(h>=i)tTxt=`Han pasado ${Math.round(tPct)}% del plazo.`;
-  }else tTxt=today()<a.fecha_inicio?'Aún no empieza a correr. Falta definir la fecha de devolución.':'Falta definir la fecha de devolución.';
+    if(h>=i)tTxt=`${Math.round(tPct)}% del plazo transcurrido`;
+  }else tTxt=today()<a.fecha_inicio?'Aún no entra en vigencia. Falta definir el inicio de pago.':'Falta definir el inicio de pago.';
   const pPct=+a.monto_retorno?Math.min(t.dev/a.monto_retorno*100,100):0;
   $('det').innerHTML=`
   <div class="head">
     <div><div class="row" style="gap:8px"><span class="tag ${dcl}">${esc(dtx)}</span><span class="tag ghost">${esc(est)}</span></div><h1 style="margin-top:12px">${esc(a.nombres)} ${esc(a.apellidos)}</h1>
     <div class="sub">DNI ${esc(a.dni||'—')}${a.telefono?' · '+esc(a.telefono):''}</div>
-    <div style="margin-top:10px;font-size:18px;font-weight:700">Inicio: ${new Date(a.fecha_inicio+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'})}</div>
-    <div class="row" style="margin-top:18px"><button class="btn" id="bEd">Editar</button><button class="btn" id="bPr">Imprimir constancia</button><button class="btn red" id="bDel">Eliminar</button></div></div>
+    <dl class="fechas"><div><dt>Inicio de vigencia</dt><dd>${new Date(a.fecha_inicio+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'})}</dd></div><div><dt>Inicio de pago</dt><dd>${a.fecha_fin?new Date(a.fecha_fin+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}):'Por definir'}</dd></div></dl>
+    <div class="row" style="margin-top:18px"><button class="btn" id="bPr">Imprimir constancia</button></div></div>
     <div class="chart"><div class="row" style="justify-content:space-between"><b>Su dinero</b><small class="lg"><i style="background:var(--acc)"></i>Aportes <i style="background:var(--ok)"></i>Devuelto</small></div><div class="fig" id="fig"><svg id="svg"></svg></div></div>
   </div>
   <div class="nums">
@@ -267,7 +268,7 @@ function detalle(){
   <div class="tl">
     <b>Línea del acuerdo</b>
     <div class="track"><div class="fill" style="width:${tPct}%"></div></div>
-    <div class="ends"><span>Inicio: ${fdate(a.fecha_inicio)}</span><span>${esc(tTxt)}</span><span>Devolución: ${fdate(a.fecha_fin)}</span></div>
+    <div class="ends"><span>Vigencia: ${fdate(a.fecha_inicio)}</span><span>${esc(tTxt)}</span><span>Inicio de pago: ${fdate(a.fecha_fin)}</span></div>
     <div class="track"><div class="fill pay" style="width:${pPct}%"></div></div>
     <div class="ends"><span>Devuelto: ${soles(t.dev)}</span><span>${Math.round(pPct)}% pagado</span><span>Meta: ${soles(a.monto_retorno)}</span></div>
   </div>
@@ -275,8 +276,6 @@ function detalle(){
   <div class="row" style="justify-content:space-between"><h2>Movimientos</h2><button class="btn pri" id="bMov">+ Registrar movimiento</button></div>
   ${t.mv.length?`<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Nota</th><th class="r">Monto</th><th></th></tr></thead><tbody>${t.mv.map(m=>`<tr><td>${fdate(m.fecha)}</td><td>${m.tipo==='aporte'?'Aporte recibido':'Devolución pagada'}</td><td>${esc(m.nota)}</td><td class="r">${soles(m.monto)}</td><td class="r"><button class="x" data-dm="${esc(m.id)}" aria-label="Eliminar movimiento">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">Todavía no hay movimientos. Registra cada aporte cuando el dinero llegue de verdad.</p>'}`;
   dibujar(a,t);
-  $('bEd').onclick=()=>abrirA(a);
-  $('bDel').onclick=()=>confirmar(`¿Eliminar el acuerdo de ${a.nombres}? Se borrarán también sus movimientos.`,async()=>{await sb.from('pacta_acuerdos').delete().eq('id',a.id);sel=null;cargar();});
   $('bMov').onclick=()=>{$('fM').reset();$('mFec').value=today();$('mErr').textContent='';$('dM').showModal();};
   $('bPr').onclick=()=>imprimir(a,t);
   $('det').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>confirmar('¿Eliminar este movimiento?',async()=>{await sb.from('pacta_movimientos').delete().eq('id',b.dataset.dm);cargar();}));
@@ -320,7 +319,7 @@ $('fA').onsubmit=async e=>{
   e.preventDefault();
   const row={nombres:$('aNom').value.trim(),apellidos:$('aApe').value.trim()||null,dni:$('aDni').value.trim()||null,telefono:$('aTel').value.trim()||null,
     monto_aporte:+$('aApo').value,monto_retorno:+$('aRet').value,fecha_inicio:$('aIni').value,fecha_fin:$('aFin').value||null,notas:$('aNot').value.trim()||null,estado_doc:$('aDoc').value};
-  if(row.fecha_fin&&row.fecha_fin<=row.fecha_inicio){$('aErr').textContent='La fecha de devolución debe ser posterior al inicio.';return;}
+  if(row.fecha_fin&&row.fecha_fin<=row.fecha_inicio){$('aErr').textContent='El inicio de pago debe ser posterior al inicio de vigencia.';return;}
   const r=editId?await sb.from('pacta_acuerdos').update(row).eq('id',editId).select().single():await sb.from('pacta_acuerdos').insert(row).select().single();
   if(r.error){$('aErr').textContent='No se pudo guardar: '+r.error.message;return;}
   sel=r.data.id;$('dA').close();cargar();
@@ -340,7 +339,7 @@ function imprimir(a,t){
   <table><tbody>
   <tr><th>Nombre</th><td>${esc(a.nombres)} ${esc(a.apellidos)}</td></tr><tr><th>DNI</th><td>${esc(a.dni||'—')}</td></tr>
   <tr><th>Aporte acordado</th><td>${soles(a.monto_aporte)}</td></tr><tr><th>Devolución acordada</th><td>${soles(a.monto_retorno)}</td></tr>
-  <tr><th>Corre desde</th><td>${fdate(a.fecha_inicio)}</td></tr><tr><th>Fecha de devolución</th><td>${fdate(a.fecha_fin)}</td></tr>
+  <tr><th>Inicio de vigencia</th><td>${fdate(a.fecha_inicio)}</td></tr><tr><th>Inicio de pago</th><td>${fdate(a.fecha_fin)}</td></tr>
   <tr><th>Aporte recibido a la fecha</th><td>${soles(t.rec)}</td></tr><tr><th>Devuelto a la fecha</th><td>${soles(t.dev)}</td></tr>
   <tr><th>Saldo por devolver</th><td>${soles(t.saldo)}</td></tr></tbody></table>
   ${a.notas?`<p>${esc(a.notas)}</p>`:''}
