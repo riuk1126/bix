@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio, de oficina
+   IDEA: Bix, cuentas claras con su línea de tiempo
+   PICTURE: la tarjeta del acuerdo con cifras grandes y la línea que corre desde la fecha de inicio
+   COLOUR and TYPE: piedra, negro, ladrillo; Schibsted Grotesk
+   LAYOUT: lista de personas a la izquierda, acuerdo a la derecha; se apila en móvil */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#eeeae4);--mut:light-dark(#6b655d,#a49d93);--line:light-dark(#d6d1c9,#3a3530);--brick:#c8371e;--ok:light-dark(#1f6b45,#5fc28e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.red{color:var(--brick)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.item:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.hide{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px;width:min(420px,100%)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px}
+.mark{width:40px;height:40px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.err{color:var(--brick);font-size:14px;min-height:20px;margin-top:10px}
+/* app */
+#app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+aside{border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px;background:var(--panel)}
+.list{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.item{text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:12px;min-height:44px}
+.item:hover{background:var(--bg)}.item.on{border-color:var(--ink);background:var(--bg)}
+.item b{display:block}.item small{color:var(--mut)}
+main{padding:clamp(20px,4vw,48px);max-width:1100px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--mut);margin-top:6px}
+.tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--ink);color:var(--bg)}
+.tag.wait{background:var(--brick);color:#fff}.tag.done{background:var(--ok);color:#fff}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:28px 0}
+.num{background:var(--panel);padding:18px 20px}
+.num span{font-size:13px;color:var(--mut)}
+.num b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.track{position:relative;height:14px;background:var(--bg);border-radius:99px;margin:18px 0 10px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99px;transition:width .6s}
+.fill.pay{background:var(--ok)}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+h2{font-size:20px;margin:34px 0 12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.x{border:0;background:none;color:var(--mut);min-height:36px;padding:0 8px}
+.note{font-size:13px;color:var(--mut);margin-top:30px;border-top:1px solid var(--line);padding-top:14px}
+.empty{color:var(--mut);padding:40px 0}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:26px;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:760px){#app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}.list{max-height:240px}.g2{grid-template-columns:1fr}}
+/* constancia imprimible */
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;color:#000;background:#fff;padding:20px;font-size:14px}#print h1{font-size:26px}#print table{border:1px solid #999}#print td,#print th{border-bottom:1px solid #ccc}.sign{display:flex;justify-content:space-between;margin-top:90px}.sign div{border-top:1px solid #000;width:40%;padding-top:6px;text-align:center}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="card" id="fLogin">
+    <div class="brand"><div class="mark">B</div>Bix</div>
+    <p class="sub">Inicia sesión con tu cuenta RAIKI (la misma de Kivo).</p>
+    <label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="username" required>
+    <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+    <div class="err" id="lErr"></div>
+    <button class="btn pri" style="width:100%;margin-top:8px" id="lBtn">Iniciar sesión</button>
+  </form>
+</section>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="brand"><div class="mark">B</div>Bix</div>
+    <button class="btn pri" id="bNuevo">+ Nuevo acuerdo</button>
+    <input id="q" placeholder="Buscar por nombre o DNI" aria-label="Buscar">
+    <div class="list" id="list"></div>
+    <div id="upd" class="hide" style="margin-top:auto;border:1px solid var(--ink);border-radius:12px;padding:12px;font-size:14px"><b id="updTxt"></b><button class="btn pri" id="updBtn" style="width:100%;margin-top:8px">Reiniciar y actualizar</button></div>
+    <small id="ver" style="color:var(--mut)"></small>
+    <div class="row"><small id="who" style="color:var(--mut);flex:1"></small><button class="x" id="bSalir">Salir</button></div>
+  </aside>
+  <main id="det"><p class="empty">Cargando…</p></main>
+</div>
+
+<dialog id="dA"><form id="fA">
+  <h2 style="margin-top:0" id="dATit">Nuevo acuerdo</h2>
+  <div class="g2">
+    <div><label for="aNom">Nombres</label><input id="aNom" required></div>
+    <div><label for="aApe">Apellidos</label><input id="aApe"></div>
+    <div><label for="aDni">DNI</label><input id="aDni" inputmode="numeric" maxlength="12"></div>
+    <div><label for="aTel">Teléfono</label><input id="aTel" inputmode="tel"></div>
+    <div><label for="aApo">Aporte acordado (S/)</label><input id="aApo" type="number" min="0" step="0.01" required></div>
+    <div><label for="aRet">Devolución acordada (S/)</label><input id="aRet" type="number" min="0" step="0.01" required></div>
+    <div><label for="aIni">Empieza a correr desde</label><input id="aIni" type="date" required></div>
+    <div><label for="aFin">Fecha de devolución</label><input id="aFin" type="date"></div>
+  </div>
+  <label for="aNot">Notas del acuerdo</label><textarea id="aNot" rows="3"></textarea>
+  <div class="err" id="aErr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dM"><form id="fM">
+  <h2 style="margin-top:0">Registrar movimiento</h2>
+  <label for="mTipo">Tipo</label>
+  <select id="mTipo"><option value="aporte">Aporte recibido (ella entrega dinero)</option><option value="devolucion">Devolución pagada (tú le pagas)</option></select>
+  <div class="g2">
+    <div><label for="mMon">Monto (S/)</label><input id="mMon" type="number" min="0.01" step="0.01" required></div>
+    <div><label for="mFec">Fecha</label><input id="mFec" type="date" required></div>
+  </div>
+  <label for="mNot">Nota (opcional)</label><input id="mNot" placeholder="Ej.: transferencia BCP, efectivo, voucher 123">
+  <div class="err" id="mErr"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Guardar</button></div>
+</form></dialog>
+
+<dialog id="dC"><p id="cTxt"></p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="cOk">Sí, eliminar</button></div></dialog>
+
+<div id="print"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://yaeqxcwvlsnzqcqldktu.supabase.co';
+const SB_KEY='sb_publishable_vaojAI6KzIL0SYFPBtJcCA_p0Hgzziz';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:'bix-auth'}});
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const soles=n=>'S/ '+Number(n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fdate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric'}):'—';
+const today=()=>new Date().toISOString().slice(0,10);
+let acuerdos=[],movs=[],sel=null,editId=null;
+
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+$('fLogin').onsubmit=async e=>{
+  e.preventDefault();$('lErr').textContent='';$('lBtn').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
+  $('lBtn').disabled=false;
+  if(error)$('lErr').textContent='Correo o contraseña incorrectos.';
+};
+$('bSalir').onclick=()=>sb.auth.signOut();
+
+sb.auth.onAuthStateChange((_e,s)=>{
+  if(s){$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=s.user.email;cargar();}
+  else{$('app').classList.add('hide');$('login').classList.remove('hide');}
+});
+
+async function cargar(){
+  const [a,m]=await Promise.all([
+    sb.from('pacta_acuerdos').select('*').neq('estado','anulado').order('created_at'),
+    sb.from('pacta_movimientos').select('*').order('fecha')
+  ]);
+  if(a.error||m.error){$('det').innerHTML='<p class="empty">No se pudo cargar. Revisa tu conexión.</p>';return;}
+  acuerdos=a.data;movs=m.data;
+  if(!sel||!acuerdos.find(x=>x.id===sel))sel=acuerdos[0]?.id||null;
+  lista();detalle();
+}
+
+function totales(a){
+  const mv=movs.filter(m=>m.acuerdo_id===a.id);
+  const rec=mv.filter(m=>m.tipo==='aporte').reduce((s,m)=>s+ +m.monto,0);
+  const dev=mv.filter(m=>m.tipo==='devolucion').reduce((s,m)=>s+ +m.monto,0);
+  return {mv,rec,dev,saldo:Math.max(+a.monto_retorno-dev,0)};
+}
+function estado(a,t){
+  if(t.dev>=+a.monto_retorno&&+a.monto_retorno>0)return['Completado','done'];
+  if(today()<a.fecha_inicio)return['Por iniciar · corre desde '+fdate(a.fecha_inicio),'wait'];
+  return['En curso',''];
+}
+
+function lista(){
+  const q=$('q').value.toLowerCase();
+  const xs=acuerdos.filter(a=>(a.nombres+' '+(a.apellidos||'')+' '+(a.dni||'')).toLowerCase().includes(q));
+  $('list').innerHTML=xs.length?xs.map(a=>`<button class="item ${a.id===sel?'on':''}" data-id="${esc(a.id)}"><b>${esc(a.nombres)} ${esc(a.apellidos)}</b><small>${soles(a.monto_aporte)} → ${soles(a.monto_retorno)}</small></button>`).join(''):'<p class="sub">Sin acuerdos todavía.</p>';
+  $('list').querySelectorAll('.item').forEach(b=>b.onclick=()=>{sel=b.dataset.id;lista();detalle();});
+}
+$('q').oninput=lista;
+if(window.bix){
+  bix.version().then(v=>$('ver').textContent='Bix '+v);
+  const showUpd=u=>{
+    if(u.state==='ready'){$('upd').classList.remove('hide');$('updTxt').textContent='Bix '+u.version+' está lista';$('updBtn').classList.remove('hide');}
+    else if(u.state==='downloading'){$('upd').classList.remove('hide');$('updTxt').textContent='Descargando actualización '+(u.percent||0)+'%';$('updBtn').classList.add('hide');}
+  };
+  bix.updateState().then(showUpd);bix.onUpdate(showUpd);
+  $('updBtn').onclick=()=>bix.installUpdate();
+}
+
+function detalle(){
+  const a=acuerdos.find(x=>x.id===sel);
+  if(!a){$('det').innerHTML='<p class="empty">Crea tu primer acuerdo con “+ Nuevo acuerdo”.</p>';return;}
+  const t=totales(a),[est,cls]=estado(a,t);
+  let tPct=0,tTxt='Aún no empieza a correr.';
+  if(a.fecha_fin){
+    const i=new Date(a.fecha_inicio),f=new Date(a.fecha_fin),h=new Date();
+    tPct=Math.min(Math.max((h-i)/(f-i)*100,0),100);
+    if(h>=i)tTxt=`Han pasado ${Math.round(tPct)}% del plazo.`;
+  }else tTxt=today()<a.fecha_inicio?'Aún no empieza a correr. Falta definir la fecha de devolución.':'Falta definir la fecha de devolución.';
+  const pPct=+a.monto_retorno?Math.min(t.dev/a.monto_retorno*100,100):0;
+  $('det').innerHTML=`
+  <div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div><span class="tag ${cls}">${esc(est)}</span><h1 style="margin-top:12px">${esc(a.nombres)} ${esc(a.apellidos)}</h1>
+    <div class="sub">DNI ${esc(a.dni||'—')}${a.telefono?' · '+esc(a.telefono):''}</div></div>
+    <div class="row"><button class="btn" id="bEd">Editar</button><button class="btn" id="bPr">Imprimir constancia</button><button class="btn red" id="bDel">Eliminar</button></div>
+  </div>
+  <div class="nums">
+    <div class="num"><span>Aporte acordado</span><b>${soles(a.monto_aporte)}</b></div>
+    <div class="num"><span>Aporte recibido</span><b>${soles(t.rec)}</b></div>
+    <div class="num"><span>Devolución acordada</span><b>${soles(a.monto_retorno)}</b></div>
+    <div class="num"><span>Saldo por devolver</span><b style="color:var(--brick)">${soles(t.saldo)}</b></div>
+  </div>
+  <div class="tl">
+    <b>Línea del acuerdo</b>
+    <div class="track"><div class="fill" style="width:${tPct}%"></div></div>
+    <div class="ends"><span>Inicio: ${fdate(a.fecha_inicio)}</span><span>${esc(tTxt)}</span><span>Devolución: ${fdate(a.fecha_fin)}</span></div>
+    <div class="track"><div class="fill pay" style="width:${pPct}%"></div></div>
+    <div class="ends"><span>Devuelto: ${soles(t.dev)}</span><span>${Math.round(pPct)}% pagado</span><span>Meta: ${soles(a.monto_retorno)}</span></div>
+  </div>
+  ${a.notas?`<p class="sub" style="margin-top:18px">${esc(a.notas)}</p>`:''}
+  <div class="row" style="justify-content:space-between"><h2>Movimientos</h2><button class="btn pri" id="bMov">+ Registrar movimiento</button></div>
+  ${t.mv.length?`<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Nota</th><th class="r">Monto</th><th></th></tr></thead><tbody>${t.mv.map(m=>`<tr><td>${fdate(m.fecha)}</td><td>${m.tipo==='aporte'?'Aporte recibido':'Devolución pagada'}</td><td>${esc(m.nota)}</td><td class="r">${soles(m.monto)}</td><td class="r"><button class="x" data-dm="${esc(m.id)}" aria-label="Eliminar movimiento">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="sub">Todavía no hay movimientos. Registra cada aporte cuando el dinero llegue de verdad.</p>'}`;
+  $('bEd').onclick=()=>abrirA(a);
+  $('bDel').onclick=()=>confirmar(`¿Eliminar el acuerdo de ${a.nombres}? Se borrarán también sus movimientos.`,async()=>{await sb.from('pacta_acuerdos').delete().eq('id',a.id);sel=null;cargar();});
+  $('bMov').onclick=()=>{$('fM').reset();$('mFec').value=today();$('mErr').textContent='';$('dM').showModal();};
+  $('bPr').onclick=()=>imprimir(a,t);
+  $('det').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>confirmar('¿Eliminar este movimiento?',async()=>{await sb.from('pacta_movimientos').delete().eq('id',b.dataset.dm);cargar();}));
+}
+
+function abrirA(a){
+  editId=a?.id||null;$('dATit').textContent=a?'Editar acuerdo':'Nuevo acuerdo';$('aErr').textContent='';
+  $('aNom').value=a?.nombres||'';$('aApe').value=a?.apellidos||'';$('aDni').value=a?.dni||'';$('aTel').value=a?.telefono||'';
+  $('aApo').value=a?.monto_aporte??'';$('aRet').value=a?.monto_retorno??'';$('aIni').value=a?.fecha_inicio||'2027-01-01';$('aFin').value=a?.fecha_fin||'';$('aNot').value=a?.notas||'';
+  $('dA').showModal();
+}
+$('bNuevo').onclick=()=>abrirA(null);
+$('fA').onsubmit=async e=>{
+  e.preventDefault();
+  const row={nombres:$('aNom').value.trim(),apellidos:$('aApe').value.trim()||null,dni:$('aDni').value.trim()||null,telefono:$('aTel').value.trim()||null,
+    monto_aporte:+$('aApo').value,monto_retorno:+$('aRet').value,fecha_inicio:$('aIni').value,fecha_fin:$('aFin').value||null,notas:$('aNot').value.trim()||null};
+  if(row.fecha_fin&&row.fecha_fin<=row.fecha_inicio){$('aErr').textContent='La fecha de devolución debe ser posterior al inicio.';return;}
+  const r=editId?await sb.from('pacta_acuerdos').update(row).eq('id',editId).select().single():await sb.from('pacta_acuerdos').insert(row).select().single();
+  if(r.error){$('aErr').textContent='No se pudo guardar: '+r.error.message;return;}
+  sel=r.data.id;$('dA').close();cargar();
+};
+$('fM').onsubmit=async e=>{
+  e.preventDefault();
+  const r=await sb.from('pacta_movimientos').insert({acuerdo_id:sel,tipo:$('mTipo').value,monto:+$('mMon').value,fecha:$('mFec').value,nota:$('mNot').value.trim()||null});
+  if(r.error){$('mErr').textContent='No se pudo guardar: '+r.error.message;return;}
+  $('dM').close();cargar();
+};
+let cFn=null;
+function confirmar(txt,fn){$('cTxt').textContent=txt;cFn=fn;$('dC').showModal();}
+$('cOk').onclick=async()=>{$('dC').close();if(cFn)await cFn();};
+
+function imprimir(a,t){
+  $('print').innerHTML=`<h1>Constancia de acuerdo</h1><p>Emitido el ${fdate(today())}</p>
+  <table><tbody>
+  <tr><th>Nombre</th><td>${esc(a.nombres)} ${esc(a.apellidos)}</td></tr><tr><th>DNI</th><td>${esc(a.dni||'—')}</td></tr>
+  <tr><th>Aporte acordado</th><td>${soles(a.monto_aporte)}</td></tr><tr><th>Devolución acordada</th><td>${soles(a.monto_retorno)}</td></tr>
+  <tr><th>Corre desde</th><td>${fdate(a.fecha_inicio)}</td></tr><tr><th>Fecha de devolución</th><td>${fdate(a.fecha_fin)}</td></tr>
+  <tr><th>Aporte recibido a la fecha</th><td>${soles(t.rec)}</td></tr><tr><th>Devuelto a la fecha</th><td>${soles(t.dev)}</td></tr>
+  <tr><th>Saldo por devolver</th><td>${soles(t.saldo)}</td></tr></tbody></table>
+  ${a.notas?`<p>${esc(a.notas)}</p>`:''}
+  <h3>Movimientos</h3><table><tbody>${t.mv.map(m=>`<tr><td>${fdate(m.fecha)}</td><td>${m.tipo==='aporte'?'Aporte recibido':'Devolución pagada'}</td><td>${esc(m.nota)}</td><td>${soles(m.monto)}</td></tr>`).join('')||'<tr><td>Sin movimientos</td></tr>'}</tbody></table>
+  <div class="sign"><div>Mayckol Mori Ríos</div><div>${esc(a.nombres)} ${esc(a.apellidos)}</div></div>`;
+  window.print();
+}
+}
+</script>
+</body>
+</html>

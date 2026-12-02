@@ -1,0 +1,44 @@
+{
+  "name": "bix",
+  "productName": "Bix",
+  "version": "1.0.0",
+  "description": "Bix",
+  "main": "main.js",
+  "author": { "name": "RAIKI", "email": "hola@arquizo.com" },
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.raiki.bix",
+    "productName": "Bix",
+    "copyright": "© RAIKI",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**/*", "build/icon.png"],
+    "publish": { "provider": "github", "releaseType": "release" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bix",
+      "installerLanguages": ["es_ES"],
+      "language": "3082",
+      "artifactName": "Bix-Setup.${ext}"
+    }
+  }
+}
