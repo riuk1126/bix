@@ -91,8 +91,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <input id="q" placeholder="Buscar por nombre o DNI" aria-label="Buscar">
     <div class="list" id="list"></div>
     <div id="upd" class="hide" style="margin-top:auto;border:1px solid var(--ink);border-radius:12px;padding:12px;font-size:14px"><b id="updTxt"></b><button class="btn pri" id="updBtn" style="width:100%;margin-top:8px">Reiniciar y actualizar</button></div>
-    <small id="ver" style="color:var(--mut)"></small>
-    <div class="row"><small id="who" style="color:var(--mut);flex:1"></small><button class="x" id="bSalir">Salir</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="x" id="bSalir">Cerrar sesión</button></div>
   </aside>
   <main id="det"><p class="empty">Cargando…</p></main>
 </div>
@@ -155,7 +154,7 @@ $('fLogin').onsubmit=async e=>{
 $('bSalir').onclick=()=>sb.auth.signOut();
 
 sb.auth.onAuthStateChange((_e,s)=>{
-  if(s){$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=s.user.email;cargar();}
+  if(s){$('login').classList.add('hide');$('app').classList.remove('hide');cargar();}
   else{$('app').classList.add('hide');$('login').classList.remove('hide');}
 });
 
@@ -190,7 +189,6 @@ function lista(){
 }
 $('q').oninput=lista;
 if(window.bix){
-  bix.version().then(v=>$('ver').textContent='Bix '+v);
   const showUpd=u=>{
     if(u.state==='ready'){$('upd').classList.remove('hide');$('updTxt').textContent='Bix '+u.version+' está lista';$('updBtn').classList.remove('hide');}
     else if(u.state==='downloading'){$('upd').classList.remove('hide');$('updTxt').textContent='Descargando actualización '+(u.percent||0)+'%';$('updBtn').classList.add('hide');}
@@ -213,7 +211,8 @@ function detalle(){
   $('det').innerHTML=`
   <div class="row" style="justify-content:space-between;align-items:flex-start">
     <div><span class="tag ${cls}">${esc(est)}</span><h1 style="margin-top:12px">${esc(a.nombres)} ${esc(a.apellidos)}</h1>
-    <div class="sub">DNI ${esc(a.dni||'—')}${a.telefono?' · '+esc(a.telefono):''}</div></div>
+    <div class="sub">DNI ${esc(a.dni||'—')}${a.telefono?' · '+esc(a.telefono):''}</div>
+    <div style="margin-top:10px;font-size:18px;font-weight:700">Inicio: ${new Date(a.fecha_inicio+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'})}</div></div>
     <div class="row"><button class="btn" id="bEd">Editar</button><button class="btn" id="bPr">Imprimir constancia</button><button class="btn red" id="bDel">Eliminar</button></div>
   </div>
   <div class="nums">
@@ -242,7 +241,7 @@ function detalle(){
 function abrirA(a){
   editId=a?.id||null;$('dATit').textContent=a?'Editar acuerdo':'Nuevo acuerdo';$('aErr').textContent='';
   $('aNom').value=a?.nombres||'';$('aApe').value=a?.apellidos||'';$('aDni').value=a?.dni||'';$('aTel').value=a?.telefono||'';
-  $('aApo').value=a?.monto_aporte??'';$('aRet').value=a?.monto_retorno??'';$('aIni').value=a?.fecha_inicio||'2027-01-01';$('aFin').value=a?.fecha_fin||'';$('aNot').value=a?.notas||'';
+  $('aApo').value=a?.monto_aporte??'';$('aRet').value=a?.monto_retorno??'';$('aIni').value=a?.fecha_inicio||'2027-01-15';$('aFin').value=a?.fecha_fin||'';$('aNot').value=a?.notas||'';
   $('dA').showModal();
 }
 $('bNuevo').onclick=()=>abrirA(null);
