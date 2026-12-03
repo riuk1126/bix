@@ -146,7 +146,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <div><label for="aIni">Inicio de vigencia</label><input id="aIni" type="date" required></div>
     <div><label for="aFin">Inicio de pago</label><input id="aFin" type="date"></div>
   </div>
-  <label for="aDoc">Estado del documento</label><select id="aDoc"><option value="en_revision">Documento en revisión</option><option value="pendiente_firma">Pendiente de firma</option><option value="firmado">Firmado</option></select>
+  <label for="aDoc">Estado del documento</label><select id="aDoc"><option value="en_revision">Documento en revisión</option><option value="confirmado">Documentos confirmados</option><option value="pendiente_firma">Pendiente de firma</option><option value="firmado">Firmado</option></select>
   <label for="aNot">Notas del acuerdo</label><textarea id="aNot" rows="3"></textarea>
   <div class="err" id="aErr"></div>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Guardar</button></div>
@@ -223,7 +223,7 @@ function estado(a,t){
 function lista(){
   const q=$('q').value.toLowerCase();
   const xs=acuerdos.filter(a=>(a.nombres+' '+(a.apellidos||'')+' '+(a.dni||'')).toLowerCase().includes(q));
-  $('list').innerHTML=xs.length?xs.map(a=>`<button class="item ${a.id===sel?'on':''}" data-id="${esc(a.id)}"><b>${esc(a.nombres)} ${esc(a.apellidos)}</b><small>${soles(a.monto_aporte)} → ${soles(a.monto_retorno)}</small><em class="dot ${a.estado_doc==='firmado'?'ok':''}">${a.estado_doc==='firmado'?'Firmado':a.estado_doc==='pendiente_firma'?'Pendiente de firma':'En revisión'}</em></button>`).join(''):'<p class="sub">Sin acuerdos todavía.</p>';
+  $('list').innerHTML=xs.length?xs.map(a=>`<button class="item ${a.id===sel?'on':''}" data-id="${esc(a.id)}"><b>${esc(a.nombres)} ${esc(a.apellidos)}</b><small>${soles(a.monto_aporte)} → ${soles(a.monto_retorno)}</small><em class="dot ${a.estado_doc==='firmado'||a.estado_doc==='confirmado'?'ok':''}">${a.estado_doc==='firmado'?'Firmado':a.estado_doc==='confirmado'?'Confirmado':a.estado_doc==='pendiente_firma'?'Pendiente de firma':'En revisión'}</em></button>`).join(''):'<p class="sub">Sin acuerdos todavía.</p>';
   $('list').querySelectorAll('.item').forEach(b=>b.onclick=()=>{sel=b.dataset.id;lista();detalle();});
 }
 $('q').oninput=lista;
@@ -243,7 +243,7 @@ function detalle(){
   const a=acuerdos.find(x=>x.id===sel);
   if(!a){$('det').innerHTML='<p class="empty">Crea tu primer acuerdo con “+ Nuevo acuerdo”.</p>';return;}
   const t=totales(a),[est,cls]=estado(a,t);
-  const DOC={en_revision:['Documento en revisión','rev'],pendiente_firma:['Pendiente de firma','rev'],firmado:['Documento firmado','done']};const [dtx,dcl]=DOC[a.estado_doc]||DOC.en_revision;
+  const DOC={en_revision:['Documento en revisión','rev'],confirmado:['Documentos confirmados','done'],pendiente_firma:['Pendiente de firma','rev'],firmado:['Documento firmado','done']};const [dtx,dcl]=DOC[a.estado_doc]||DOC.en_revision;
   let tPct=0,tTxt='Aún no entra en vigencia.';
   if(a.fecha_fin){
     const i=new Date(a.fecha_inicio),f=new Date(a.fecha_fin),h=new Date();
